@@ -43,8 +43,11 @@ clean:
 	@rm -f *.rgba
 	@rm -f $(filter-out bunny.png, $(wildcard *.png))
 
-.PHONY: verilog testsetup testM2M testS2M testM2M64 testS2M64 test testall clean
+# Documentation targets, passed to Sphinx in "make mode"
+DOCS_TARGETS = html latexpdf linkcheck
 
-%:
-	sphinx-build -M $@ docs build $(SPHINXOPTS) $(0)
+$(DOCS_TARGETS):
+	sphinx-build -M $@ docs build $(SPHINXOPTS) $(O)
+
+.PHONY: verilog testsetup testM2M testS2M testM2M64 testS2M64 test testall clean $(DOCS_TARGETS)
 
