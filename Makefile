@@ -43,7 +43,7 @@ clean:
 	@rm -f *.rgba
 	@rm -f $(filter-out bunny.png, $(wildcard *.png))
 
-.PHONY: verilog testsetup testM2M testS2M test testall clean
+.PHONY: verilog testsetup testM2M testS2M testM2M64 testS2M64 test testall clean
 
 %:
 	sphinx-build -M $@ docs build $(SPHINXOPTS) $(0)
