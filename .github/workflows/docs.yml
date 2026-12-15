@@ -21,7 +21,7 @@ jobs:
 
       - name: Build the documentation
         run: |
-          SPHINXOPTS="-A conf_py_path=$DOCS_DIR/$SOURCEDIR/ -A commit=$CI_BUILD_REF -A branch=$CI_BUILD_REF_NAME" make html
+          SPHINXOPTS="-A conf_py_path=/docs/ -A commit=${{ github.sha }} -A branch=${{ github.head_ref || github.ref_name }}" make html
           make linkcheck
           cp docs/*.png build/html
 
