@@ -23,6 +23,7 @@ release = ''
 
 sphinx_immaterial_override_builtin_admonitions = False
 numfig = True
+myst_heading_anchors = 3
 
 myst_substitutions = {
     "project": project

@@ -2,45 +2,55 @@
 
 ## Chisel test simulation
 
-FastVDMA can be simulated as a whole but certain components can be tested separately.
+FastVDMA can be simulated as a whole, and some of its components can also be tested separately.
 
-You can simulate the full memory to memory design by running:
+The tests require `sbt`, a Java Development Kit and ImageMagick (the `convert` command), which prepares the input images and converts the results to PNG.
+
+To simulate the full memory-to-memory design, run:
 
 ```bash
 make testM2M
 ```
 
-The full stream to memory test by:
+To run the full stream-to-memory test, run:
 
-```
+```bash
 make testS2M
 ```
 
-To run both full tests:
+The same two transfers can be run with start addresses above 4 GB, using a 64-bit address bus and the high start address registers:
+
+```bash
+make testM2M64
+make testS2M64
+```
+
+To run all four full tests, run:
 
 ```bash
 make test
 ```
 
-To run all tests, including all mentioned above, execute:
+To run all tests, including the full tests and the component tests, run:
 
 ```bash
 make testall
 ```
 
-Each test run generates a `.vcd` file which can be opened using GTKWave or any other `.vcd` viewer.
+Each test run generates a `.vcd` file.
+The `.vcd` files are placed in separate subdirectories of the `test_run_dir` directory.
 
-Output files are located in a separate sub directories inside the `test_run_dir` directory.
-
-The full test should generate an `outM2M.png/outS2M.png` file demonstrating a 2D transfer with configurable stride.
+The full tests produce `outM2M.png`, `outS2M.png`, `outM2M_64.png` and `outS2M_64.png` in the repository root, demonstrating a 2D transfer with configurable stride.
 The resulting image should look similar to:
 
 ![Reference image](ref-output.png)
 
 ## Renode-Verilator co-simulation
 
-FastVDMA provided [script](https://github.com/renode/renode/blob/master/scripts/single-node/zynq_verilated_fastvdma.resc) for the open source software development framework - [Renode](https://github.com/renode/renode/tree/master).
+A [Renode script](https://github.com/renode/renode/blob/master/scripts/single-node/zynq_verilated_fastvdma.resc) for FastVDMA is provided for [Renode](https://github.com/renode/renode/tree/master), the open source software development framework.
 
-With the use of [renode-verilator-integration](https://github.com/antmicro/renode-verilator-integration/tree/master), Renode runs Verilator simulation of the FastVDMA design and simulates the rest of the environment itself. This includes booting the Linux kernel. You may read more about the Renode's co-simulation feature from [this blog note](https://antmicro.com/blog/2021/09/co-simulation-for-zynq-with-renode-and-verilator/).
+Using [renode-verilator-integration](https://github.com/antmicro/renode-verilator-integration/tree/master), Renode runs a Verilator simulation of the FastVDMA design and simulates the rest of the system, including booting the Linux kernel, by itself.
+You can read more about Renode's co-simulation feature in [this blog post](https://antmicro.com/blog/2021/09/co-simulation-for-zynq-with-renode-and-verilator/).
 
-Then, loading the [FastVDMA driver](https://github.com/antmicro/linux-xlnx/tree/fastvdma-driver/drivers/dma/fastvdma) it performs a demo image transfer, similar to the one from chisel test. FastVDMA provides the source code to the example driver that uses FastVDMA driver through DMAEngine as well as the [demo user-space application](https://github.com/antmicro/linux-xlnx/tree/fastvdma-demo/drivers/dma/fastvdma).
+After loading the [FastVDMA driver](https://github.com/antmicro/linux-xlnx/tree/fastvdma-driver/drivers/dma/fastvdma), the demo performs an image transfer similar to the one in the Chisel test.
+The source code of an example driver that uses the FastVDMA driver through DMAEngine, together with the [demo user-space application](https://github.com/antmicro/linux-xlnx/tree/fastvdma-demo/drivers/dma/fastvdma), is also available.

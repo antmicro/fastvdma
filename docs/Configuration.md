@@ -2,7 +2,8 @@
 
 ## Configuration example
 
-The FastVDMA is configurable via the JSON configuration file. Here's an example of FastVDMA configured to read from AXI-Stream interface and write to memory with AXI4 interface:
+FastVDMA is configured with a JSON file.
+Here is an example of FastVDMA configured to read from an AXI-Stream interface and write to memory over an AXI4 interface:
 
 ```json
 {
@@ -13,7 +14,7 @@ The FastVDMA is configurable via the JSON configuration file. Here's an example 
     "readMaxBurst": 0,
     "writeMaxBurst": 16,
     "reader4KBarrier": false,
-    "writer4KBarrier": true,
+    "writer4KBarrier": false,
     "controlDataWidth": 32,
     "controlAddrWidth": 32,
     "controlRegCount": 16,
@@ -25,101 +26,121 @@ The FastVDMA is configurable via the JSON configuration file. Here's an example 
 All of the above parameters have to be specified to generate FastVDMA core.
 :::
 
-To build a FastVDMA core with custom configuration pass the path to your config file via the `CONFIG_FILE` variable:
+To build a FastVDMA core with a custom configuration, pass the path to your configuration file in the `CONFIG_FILE` variable:
 
 ```bash
 make CONFIG_FILE=<path_to_json_file> verilog
 ```
 
+If `CONFIG_FILE` is not given, the core is generated with the default values of the [`DMAConfig`](https://github.com/antmicro/fastvdma/blob/main/src/main/scala/DMAController/DMAConfig.scala).
+
 ## Configuration parameters
 
 ### configuration
 
-This field is used to specify the FastVDMA bus configuration. It's a string of format:
+This field specifies the FastVDMA bus configuration.
+It is a string in the format:
 
 ```
-BUS-IN_BUS-CSR_BUS-OUT
+BUSIN_BUSCSR_BUSOUT
 ```
 
-Where the `BUS-IN` and `BUS-OUT` are the data transferring buses and `BUS-CSR` is the CSR handling bus type.
+where `BUSIN` (the reader) and `BUSOUT` (the writer) are the data transferring buses and `BUSCSR` is the bus used to access the control and status registers.
 
-List of all supported DMA bus configurations is available in the [DMAConfig](https://github.com/antmicro/fastvdma/blob/main/src/main/scala/DMAController/DMAConfig.scala) file.
+The following bus types are available:
+
+| Name   | Bus                          | Can be used as      |
+|--------|------------------------------|---------------------|
+| `AXI`  | AXI4                         | reader, writer      |
+| `AXIS` | AXI-Stream                   | reader, writer      |
+| `WB`   | Wishbone Classic             | reader, writer, CSR |
+| `PWB`  | Wishbone Classic Pipelined   | reader, writer      |
+| `AXIL` | AXI4-Lite                    | CSR                 |
+
+The list of supported configurations is available in the [DMAConfig](https://github.com/antmicro/fastvdma/blob/main/src/main/scala/DMAController/DMAConfig.scala) file.
 
 ---
 
 ### addrWidth
 
-This field specifies address width of the data transferring buses.
+This field specifies the address width of the data transferring buses.
+
+Widths above 32 bits are supported.
+In that case, the upper 32 bits of the start addresses are set in the `ReaderStartAddrHigh` and `WriterStartAddrHigh` registers (see the [register map](RegisterMap.md)).
 
 ---
 
 ### readDataWidth
 
-This field specifies the data width of the `BUS-IN` bus.
+This field specifies the data width of the `BUSIN` bus.
 
 ---
 
 ### writeDataWidth
 
-This field specifies the data width of the `BUS-OUT` bus.
+This field specifies the data width of the `BUSOUT` bus.
+
+:::{warning}
+`readDataWidth` and `writeDataWidth` must be equal.
+:::
 
 ---
 
 ### readMaxBurst
 
-This field specifies the maximal burst for the `BUS-IN` bus. That is, the maximum number of bytes within the single transaction.
+This field specifies the maximum burst length on the `BUSIN` bus, that is, the maximum number of data words (bus-width transfers) in a single transaction.
+Line transfers longer than this are split into several transactions.
 
-:::{admonition}
-The `0`-value is reserved for the stream interfaces.
-:::
+Setting it to `0` disables splitting: every line is transferred in a single transaction regardless of its length.
+Use `0` for stream interfaces.
 
 ---
 
 ### writeMaxBurst
 
-This field specifies the maximal burst for the `BUS-OUT` bus. That is, the maximum number of bytes within the single transaction.
+This field specifies the maximum burst length on the `BUSOUT` bus, that is, the maximum number of data words (bus-width transfers) in a single transaction.
+Line transfers longer than this are split into several transactions.
 
-:::{admonition}
-The `0`-value is reserved for the stream interfaces.
-:::
+Setting it to `0` disables splitting: every line is transferred in a single transaction regardless of its length.
+Use `0` for stream interfaces.
 
 ---
 
 ### reader4KBarrier
 
-This field takes the `true`/`false` value whether the `BUS-IN` interface may cross 4KB (4096 bytes) in a single transfer.
+Set this field to `true` to allow a single `BUSIN` transaction to cross a 4 KB (4096-byte) address boundary, or to `false` to split transactions at 4 KB boundaries.
+
+This field only has an effect when `readMaxBurst` is not `0`.
 
 ---
 
 ### writer4KBarrier
 
-This field takes the `true`/`false` value whether the `BUS-OUT` interface may cross 4KB (4096 bytes) in a single transfer.
+Set this field to `true` to allow a single `BUSOUT` transaction to cross a 4 KB (4096-byte) address boundary, or to `false` to split transactions at 4 KB boundaries.
+
+This field only has an effect when `writeMaxBurst` is not `0`.
 
 ---
 
 ### controlDataWidth
 
-This field specifies the data width of the `BUS-CSR` bus.
+This field specifies the data width of the `BUSCSR` bus.
 
 ---
 
 ### controlAddrWidth
 
-This field specifies the address width of the `BUS-CSR` bus.
-
-:::{admonition}
-The FastVDMA was written with enhancements in mind.
-It is not recommended to use address widths other than **32**.
-:::
+This field specifies the address width of the `BUSCSR`.
 
 ---
 
 ### controlRegCount
 
-This field specifies the number of the registers the `BUS-CSR` handles. It needs to be at least **16**.
+This field specifies the number of registers handled by the `BUSCSR` bus.
 
 ---
 
 ### fifoDepth
 
-This parameter specifies the depth of the queue initialized and connected between `BUS-IN` and `BUS-OUT` interfaces.
+This field specifies the depth of the FIFO placed between the `BUSIN` and `BUSOUT` interfaces.
+Setting it to `0` removes the FIFO and connects the reader directly to the writer.
