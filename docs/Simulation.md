@@ -6,6 +6,13 @@ FastVDMA can be simulated as a whole, and some of its components can also be tes
 
 The tests require `sbt`, a Java Development Kit and ImageMagick (the `convert` command), which prepares the input images and converts the results to PNG.
 
+The tests are simulated with Verilator, so they also require Verilator 5 together with a C++ compiler and `make`, which Verilator uses to build the simulation model.
+To use the Treadle interpreter instead, for example on a machine without Verilator, set the `SIM_BACKEND` variable:
+
+```bash
+SIM_BACKEND=treadle make test
+```
+
 To simulate the full memory-to-memory design, run:
 
 ```bash

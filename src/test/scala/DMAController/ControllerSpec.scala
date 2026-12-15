@@ -24,7 +24,7 @@ class ControllerSpec extends AnyFlatSpec with ChiselScalatestTester {
   val dmaConfigMM2MM = new DMAConfig("AXI_AXIL_AXI")
   it should "perform 2D MM2MM transfer with stride mem to mem" in {
     test(new DMATop()(dmaConfigMM2MM))
-      .withAnnotations(Seq(WriteVcdAnnotation))
+      .withAnnotations(TestBackend.annotations)
       .runPeekPoke(dut =>
         new ImageTransfer(dut, new DMAFullMem(dut))(dmaConfigMM2MM)
       )
@@ -33,7 +33,7 @@ class ControllerSpec extends AnyFlatSpec with ChiselScalatestTester {
   val dmaConfigS2MM = new DMAConfig("AXIS_AXIL_AXI")
   it should "perform 2D S2MM transfer with stride stream to mem" in {
     test(new DMATop()(dmaConfigS2MM))
-      .withAnnotations(Seq(WriteVcdAnnotation))
+      .withAnnotations(TestBackend.annotations)
       .runPeekPoke(dut =>
         new ImageTransfer(dut, new DMAFullStream(dut))(dmaConfigS2MM)
       )
@@ -42,7 +42,7 @@ class ControllerSpec extends AnyFlatSpec with ChiselScalatestTester {
   val dmaConfigMM2MM64 = new DMAConfig("AXI_AXIL_AXI", addrWidth = 64)
   it should "perform 2D MM2MM 64-bit start address transfer with stride mem to mem" in {
     test(new DMATop()(dmaConfigMM2MM64))
-      .withAnnotations(Seq(WriteVcdAnnotation))
+      .withAnnotations(TestBackend.annotations)
       .runPeekPoke(dut => {
           val mem = new DMAFullMem(dut,
                                    readerBase = 0x4185941c00100000L,
@@ -55,7 +55,7 @@ class ControllerSpec extends AnyFlatSpec with ChiselScalatestTester {
   val dmaConfigS2MM64 = new DMAConfig("AXIS_AXIL_AXI", addrWidth = 64)
   it should "perform 2D S2MM 64-bit start address transfer with stride stream to mem" in {
     test(new DMATop()(dmaConfigS2MM64))
-      .withAnnotations(Seq(WriteVcdAnnotation))
+      .withAnnotations(TestBackend.annotations)
       .runPeekPoke(dut =>
         new ImageTransfer(dut, new DMAFullStream(dut, writerBase = 0x2112cafe00000000L))(dmaConfigS2MM64)
       )

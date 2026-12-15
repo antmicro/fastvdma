@@ -25,7 +25,7 @@ import DMAController.DMAConfig._
 
 class ComponentSpec extends AnyFlatSpec with ChiselScalatestTester {
   implicit val dmaConfig: DMAConfig = new DMAConfig("AXI_AXIL_AXI")
-  val testAnnotations = Seq(WriteVcdAnnotation)
+  val testAnnotations = TestBackend.annotations
 
   def testFastVDMAComponent[T <: Module](
       dutGen: => T,

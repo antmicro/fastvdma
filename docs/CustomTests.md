@@ -60,12 +60,14 @@ Lastly, add an entry in [ControllerSpec](https://github.com/antmicro/fastvdma/bl
 val myConfiguration = new DMAConfig("AXIS_AXIL_AXI")
 it should "perform image transfer with my custom configuration" in {
   test(new DMATop()(myConfiguration))
-    .withAnnotations(Seq(WriteVcdAnnotation))
+    .withAnnotations(TestBackend.annotations)
     .runPeekPoke(dut =>
       new ImageTransfer(dut, new MyDMAFull(dut))(myConfiguration)
     )
 }
 ```
+
+`TestBackend.annotations` selects the simulator (Verilator by default, see [Simulation](Simulation.md)).
 
 The test reads the input images `img0.rgba` and `img1.rgba` from the repository root.
 Create them with `make testsetup` before running the test, for example with:

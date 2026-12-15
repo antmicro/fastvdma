@@ -34,7 +34,7 @@ Dependencies
 Because the controller is written in Chisel, it requires `sbt` and a Java Development Kit (project uses OpenJDK 21).
 Follow `sbt` [download instructions](https://www.scala-sbt.org/download/).
 
-The tests additionally require ImageMagick (the `convert` command).
+The tests additionally require ImageMagick (the `convert` command), as well as Verilator 5, a C++ compiler and `make` for the default Verilator simulation backend (see [Simulation](docs/Simulation.md) for running the tests without Verilator).
 
 Simulation
 ----------
